@@ -167,34 +167,7 @@ python3 -m unittest discover tests/
 
 ---
 
-## 📌 Implementation Notes & Technical Specifications
-
-### 1. BFloat16 Precision Boundary
-* The CUDA Megakernel operates **strictly in `bfloat16`**. 
-* **Do not add quantization** (e.g. INT8/INT4 weight quantization). Quantizing the talker model is non-beneficial since the primary bottleneck on Blackwell architecture is memory bandwidth throughput and fused latency. Quantization would introduce de-quantization cycles that degrade token decoding step speeds and lower the TTFC.
-
-### 2. Custom Backbone Sizing & Parameter Alignment
-The megakernel is configured out-of-the-box for the **0.6B parameter talker model** (28 layers, hidden size 1024, query heads 16, key-value heads 8, intermediate size 3072). 
-If integrating a different backbone size:
-1. Update layer parameters in `megakernel/qwen_tts_megakernel/model.py`:
-   ```python
-   NUM_LAYERS = [new_layer_count]
-   NUM_Q_HEADS = [new_q_heads]
-   NUM_KV_HEADS = [new_kv_heads]
-   HIDDEN_SIZE = [new_hidden_size]
-   INTERMEDIATE_SIZE = [new_intermediate_size]
-   ```
-2. The custom compiler options inside `megakernel/qwen_tts_megakernel/build.py` must be aligned using compiler define flags to map thread-block sizing correctly:
-   ```python
-   # Modify JIT compile defines inside build.py
-   KERNEL_FLAGS = [
-       f"-DLDG_NUM_BLOCKS={new_blocks}",
-       f"-DLDG_BLOCK_SIZE={new_block_size}",
-       f"-DLDG_LM_NUM_BLOCKS={new_lm_blocks}",
-   ]
-   ```
-
-### 3. Key Megakernel Optimizations Incorporated During Integration
+## 📌 Key Megakernel Optimizations Incorporated During Integration
 To maximize bandwidth utilization and avoid pipeline latency overheads, the following high-impact optimizations were successfully implemented during our system integration:
 
 * **Dynamic Early Stopping (`codec_eos_token_id = 2150`)**: **[Major Performance Win]**
