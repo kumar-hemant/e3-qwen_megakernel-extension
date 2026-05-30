@@ -1,5 +1,7 @@
 # Qwen3-TTS Megakernel Voice Inference Server on Pipecat
 
+![Qwen3-TTS Blackwell Voice Pipeline](https://media.giphy.com/media/3o7qE1YN7aBOFPRw8E/giphy.gif)
+
 A production-grade, ultra-low-latency real-time voice inference pipeline integrating AlpinDale’s `qwen_megakernel` (highly optimized for GDDR7 memory bandwidth and execution mapping on Blackwell RTX 5090 GPUs) with the **Qwen3-TTS-12Hz-0.6B-Base** voice model inside the **Pipecat** voice assistant framework.
 
 This project achieves world-class real-time voice generation capabilities:
@@ -38,10 +40,34 @@ This project achieves world-class real-time voice generation capabilities:
 
 ---
 
+## 💻 GPU Instance & Network Configuration
+
+The system is validated on a dedicated **NVIDIA GeForce RTX 5090** instance programmatically provisioned and audited with the following detailed hardware and routing specifications:
+
+### 1. Hardware Specifications
+* **GPU**: 1x Blackwell **GeForce RTX 5090** (32 GB GDDR7 VRAM, 109.1 TFLOPS)
+* **CPU**: AMD EPYC 7642 48-Core (24.0 effective CPU cores mapped to container)
+* **System Memory**: 358 GB allocated RAM
+* **Host OS**: Ubuntu 22.04 LTS (Kernel 5.15+, x86_64 architecture)
+* **CUDA Driver / Runtime**: Nvidia Driver `590.48.01` / CUDA `13.1`
+
+### 2. Network Topology & Port Mappings
+The instance is configured with decoupled port proxies to map container-internal services to public host-accessible ports over dynamic TCP channels:
+
+| Internal Container Port | Protocol | Public Host Mapped Port | Target Service |
+| :--- | :--- | :--- | :--- |
+| **`8765`** | WebSocket | **`8765`** (Direct/Tunnel) | **Qwen3-TTS Pipeline Inference Endpoint** |
+| **`22`** | TCP / SSH | **`55758`** | Remote Shell Administration |
+| **`8080`** | HTTP | **`55545`** | Jupyter Notebook Interface |
+| **`8384`** | TCP | **`55859`** | Syncthing File Synchronization |
+| **`6006`** | HTTP | **`55517`** | TensorBoard Visualization Console |
+
+---
+
 ## 🚀 Deployment & Running Instructions
 
 ### 1. Programmatic Vast.ai Instance Setup
-Rented an instance with at least **1x RTX 5090** (Blackwell 32GB VRAM). Ensure your public SSH keys are added to your Vast.ai console account.
+Rent an instance with at least **1x RTX 5090** (Blackwell 32GB VRAM). Ensure your public SSH keys are added to your Vast.ai console account.
 
 ### 2. Auto-Build and Weight Loading
 On your GPU instance, clone this repository to `/workspace/e3` and execute the consolidated setup script. This script handles system Python 3.12 dependencies, compiles the Blackwell `sm_120a` megakernel bindings, downloads the HuggingFace `Qwen/Qwen3-TTS-12Hz-0.6B-Base` weights, and aligns the configuration:
