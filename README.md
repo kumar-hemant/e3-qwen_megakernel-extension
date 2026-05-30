@@ -100,9 +100,6 @@ The instance maps internal container services to public host-accessible TCP chan
 | :--- | :--- | :--- | :--- |
 | **`8765`** | WebSocket | **`8765`** (Direct/Tunnel) | **Qwen3-TTS Pipeline Inference Endpoint** |
 | **`22`** | TCP / SSH | **`55758`** | Remote Shell Administration |
-| **`8080`** | HTTP | **`55545`** | Jupyter Notebook Interface |
-| **`8384`** | TCP | **`55859`** | Syncthing File Synchronization |
-| **`6006`** | HTTP | **`55517`** | TensorBoard Visualization Console |
 
 ---
 
