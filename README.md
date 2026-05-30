@@ -47,7 +47,8 @@ The system is validated on a dedicated **NVIDIA GeForce RTX 5090** instance prog
 ### 1. Hardware Specifications
 * **GPU**: 1x Blackwell **GeForce RTX 5090** (32 GB GDDR7 VRAM, 109.1 TFLOPS)
 * **CPU**: AMD EPYC 7642 48-Core (24.0 effective CPU cores mapped to container)
-* **System Memory**: 358 GB allocated RAM
+* **Total Host CPU Memory**: `1.0 TiB` (shared across 8 GPU instances on the host)
+* **Container Memory Limit**: `342 GiB` (358 GB proportional allocation)
 * **Host OS**: Ubuntu 22.04 LTS (Kernel 5.15+, x86_64 architecture)
 * **CUDA Driver / Runtime**: Nvidia Driver `590.48.01` / CUDA `13.1`
 
