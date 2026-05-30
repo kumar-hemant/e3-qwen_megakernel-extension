@@ -1,0 +1,70 @@
+# RTX 5090 Megakernel → Qwen3-TTS on Pipecat
+# Docker Compose for multi-service deployment
+
+services:
+  tts-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python3 -m tts_server.server
+    ports:
+      - "${TTS_SERVER_PORT:-8765}:8765"
+    volumes:
+      - ./models:/app/models
+    environment:
+      - TTS_SERVER_HOST=0.0.0.0
+      - TTS_SERVER_PORT=8765
+      - MODEL_CACHE_DIR=/app/models
+      - CUDA_VISIBLE_DEVICES=0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import asyncio, websockets; asyncio.run(websockets.connect('ws://localhost:8765/health'))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  pipecat-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python3 -m pipecat_service.pipeline
+    ports:
+      - "${PIPECAT_PORT:-7860}:7860"
+    depends_on:
+      tts-server:
+        condition: service_healthy
+    environment:
+      - TTS_SERVER_URL=ws://tts-server:8765/tts
+      - DEEPGRAM_API_KEY=${DEEPGRAM_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - PIPECAT_HOST=0.0.0.0
+      - PIPECAT_PORT=7860
+    env_file:
+      - .env
+
+  benchmark:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python3 scripts/benchmark.py
+    depends_on:
+      tts-server:
+        condition: service_healthy
+    environment:
+      - TTS_SERVER_URL=ws://tts-server:8765/tts
+      - CUDA_VISIBLE_DEVICES=0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    profiles:
+      - benchmark

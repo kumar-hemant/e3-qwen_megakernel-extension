@@ -1,0 +1,24 @@
+# Core
+torch>=2.3.0
+transformers>=4.45.0
+safetensors>=0.4.0
+huggingface-hub>=0.25.0
+qwen-tts
+
+
+# TTS Server
+websockets>=12.0
+numpy>=1.26.0
+soundfile>=0.12.0
+
+# Pipecat
+pipecat-ai[deepgram,openai,silero]
+aiohttp>=3.9.0
+
+# Utilities
+python-dotenv>=1.0.0
+rich>=13.0.0
+
+# Dev
+pytest>=8.0
+pytest-asyncio>=0.23
